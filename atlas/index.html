@@ -1,0 +1,226 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>ATLAS-Advanced Tracking And Launch Analysis System</title>
+  <meta name="description" content="Interactive ATLAS-Advanced — globe, map, live launches, PWA" />
+  <meta name="theme-color" content="#071229" />
+  <!-- Manifest -->
+  <link rel="manifest" href="manifest.json">
+  <!-- Fonts & Icons -->
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;500;700;900&family=Orbitron:wght@600;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+  <!-- AOS -->
+  <link rel="stylesheet" href="https://unpkg.com/aos@2.3.4/dist/aos.css">
+  <!-- Leaflet CSS -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <!-- App CSS -->
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- Particles container (optional visual) -->
+  <div id="particles-js" class="particles-bg"></div>
+  <!-- LOADER -->
+  <div id="loader" class="loader">
+    <div class="loader-inner">
+      <img src="https://img.icons8.com/ios-filled/96/00ffe0/rocket.png" alt="rocket" class="loader-rocket">
+      <div class="loader-text">Preparing telemetry & loading launches…</div>
+    </div>
+  </div>
+  <!-- TOPBAR -->
+  <header class="topbar glass">
+    <div class="brand" data-aos="fade-right">
+      <img src="https://img.icons8.com/ios-filled/48/00ffe0/planet.png" alt="logo" class="logo">
+      <div>
+        <div class="app-name">ATLAS</div>
+        <div class="app-sub"> (Advanced Tracking & Launch Analysis System) </div>
+        <div class="app-sub">Live launches • 3D globe • offline</div>
+      </div>
+    </div>
+    <div class="top-actions" data-aos="fade-left">
+      <button id="themeToggle" class="btn" title="Toggle theme">🌗</button>
+      <button id="installBtn" class="btn ">Install</button>
+      <button id="loginBtn" class="btn">Login</button>
+    </div>
+  </header>
+
+  <!-- nav -->
+  <nav>
+    <ul>
+      <li><a href="#missions">Missions</a></li>
+      <li><a href="#agencies">Agencies</a></li>
+      <li><a href="#events">Events</a></li>
+      <li><a href="#age-calculator">Age Calculator</a></li>
+      <li><a href="#weight-calculator">Weight Calculator</a></li>
+      <li><a href="#moons-calculator">Moon Calculator</a></li>
+      <li><a href="#" id="loginBtn">Login</a></li>
+    </ul>
+  </nav>
+
+
+
+  <!-- 🌟 Login/Register Modal -->
+  <div id="authModal" class="modal">
+    <div class="modal-content">
+      <span class="close">&times;</span>
+      <h2 id="modalTitle">Login</h2>
+      <form id="authForm">
+        <input type="text" id="username" placeholder="Enter username" required>
+        <input type="password" id="password" placeholder="Enter password" required>
+        <button type="submit" id="authBtn">Login</button>
+      </form>
+      <p id="toggleAuth">Don't have an account? <a href="#" id="switchToRegister">Register</a></p>
+    </div>
+  </div>
+
+  <!-- HERO -->
+  <section class="hero glass" data-aos="zoom-in">
+    <div class="hero-left">
+      <div class="hero-badge">Next Launch</div>
+      <h1 id="nextName" class="hero-title">Loading next launch…</h1>
+      <div id="nextMeta" class="hero-meta">—</div>
+      <div id="countdown" class="countdown">
+        <div class="cd"><div id="cd_d">--</div><small>Days</small></div>
+        <div class="cd-sep">:</div>
+        <div class="cd"><div id="cd_h">--</div><small>Hours</small></div>
+        <div class="cd-sep">:</div>
+        <div class="cd"><div id="cd_m">--</div><small>Mins</small></div>
+        <div class="cd-sep">:</div>
+        <div class="cd"><div id="cd_s">--</div><small>Secs</small></div>
+      </div>
+    </div>
+
+    <div class="hero-right">
+      <div class="search-row">
+        <input id="searchInput" placeholder="Search missions, pads or agencies..." />
+        <button id="searchBtn" class="btn">Search</button>
+        <button id="resetBtn" class="btn alt">Reset</button>
+      </div>
+      <div class="filters">
+        <select id="agencyFilter"><option value="">All agencies</option></select>
+        <input id="monthFilter" type="month" />
+      </div>
+      <div class="mission-actions">
+        <a href="#missions" class="btn primary">View Missions</a>
+        <a href="#map" class="btn" 
+      >Open Map</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- GLOBE -->
+  <section id="globeSection" class="panel glass" data-aos="fade-up">
+    <header class="panel-head"><h2>🌍 Launch Sites (3D Globe)</h2></header>
+    <div id="earthCanvas" class="globe-canvas"></div>
+  </section>
+
+
+
+
+<!-- Mission Details Modal -->
+<dialog id="missionModal" class="glass" style="max-width:600px;padding:20px;border:none;border-radius:12px;">
+  <article>
+    <header style="display:flex;justify-content:space-between;align-items:center;">
+      <h3 id="modalTitle">Mission Details</h3>
+      <button id="closeModal" class="btn alt">✖</button>
+    </header>
+    
+    <p id="modalDesc"></p>
+    <p><strong>Launch Date:</strong> <span id="modalDate"></span></p>
+    <p><strong>Agency:</strong> <span id="modalAgency"></span></p>
+  </article>
+</dialog>
+<section id="missions" class="panel glass" data-aos="fade-up">
+  <header class="panel-head"><h2>🚀 Upcoming Launches</h2></header>
+  <div id="missionGrid" class="grid"></div>
+
+  <!-- View More Button -->
+  <div class="view-more-container">
+    <button id="viewMoreBtn" class="btn">View More</button>
+  </div>
+</section>
+
+
+  </section>
+
+  <!-- MAP -->
+  <section id="map" class="panel glass" data-aos="fade-up">
+    <header class="panel-head"><h2>🗺 Launch Locations Map</h2></header>
+    <div id="mapContainer" class="map"></div>
+  </section>
+
+  <!-- 👩‍🚀 Age Calculator -->
+<section id="age-calculator" class="panel glass">
+  <header class="panel-head"><h2>👩‍🚀 Age on Different Planets</h2></header>
+  <div class="calc-box">
+    <input type="number" id="earth-age" placeholder="Enter your age on Earth">
+    <button id="calc-age" class="btn">Calculate</button>
+  </div>
+  <div id="age-results" class="calc-grid"></div>
+</section>
+
+<!-- ⚖️ Weight Calculator -->
+<section id="weight-calculator" class="panel glass">
+  <header class="panel-head"><h2>⚖️ Weight on Different Planets</h2></header>
+  <div class="calc-box">
+    <input type="number" id="earth-weight" placeholder="Enter your weight on Earth (kg)">
+    <button id="calc-weight" class="btn">Calculate</button>
+  </div>
+  <div id="weight-results" class="calc-grid"></div>
+</section>
+
+<!-- 🌑 Moons Calculator -->
+<section id="moons-calculator" class="panel glass">
+  <header class="panel-head"><h2>🌑 Moons of Different Planets</h2></header>
+  <div class="calc-box">
+    <select id="planet-select">
+      <option value="">--Select a Planet--</option>
+      <option value="mercury">Mercury</option>
+      <option value="venus">Venus</option>
+      <option value="earth">Earth</option>
+      <option value="mars">Mars</option>
+      <option value="jupiter">Jupiter</option>
+      <option value="saturn">Saturn</option>
+      <option value="uranus">Uranus</option>
+      <option value="neptune">Neptune</option>
+    </select>
+    <button id="calc-moons" class="btn">Show Moons</button>
+  </div>
+  <div id="moons-card" class="calc-grid"></div>
+</section>
+
+
+
+  <!-- TIMELINE -->
+  <section id="timeline" class="panel glass" data-aos="fade-up">
+    <header class="panel-head"><h2>📅 Launch Timeline</h2></header>
+    <ul id="timelineList" class="timeline"></ul>
+  </section>
+
+
+
+  <!-- FOOTER -->
+  <footer class="footer glass" data-aos="fade-up">
+    <div>Made by Sipna IT Student</div>
+    <small>Tip: try searching "SpaceX", "Starlink", "Satish Dhawan", or a month</small>
+  </footer>
+
+  <!-- LIBRARIES (CDN) -->
+  <script src="https://unpkg.com/particles.js@2.0.0/particles.min.js"></script>
+  <script src="https://unpkg.com/aos@2.3.4/dist/aos.js"></script>
+  <script src="https://unpkg.com/three@0.158.0/build/three.min.js"></script>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <!-- APP -->
+  <script src="script.js" defer></script>
+
+
+  <script>
+  // Close button for modal
+  document.getElementById('closeModal').addEventListener('click', () => {
+    document.getElementById('missionModal').close();
+  });
+</script>
+
+</body>
+</html>
